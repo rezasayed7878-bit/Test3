@@ -34,7 +34,9 @@ backup_interval_sec = 180  # هر ۳ دقیقه یک بکاپ امن در Drive
 def atomic_copy(src: str, dst: str) -> bool:
     if not os.path.exists(src) or os.path.getsize(src) == 0:
         return False
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    dst_dir = os.path.dirname(os.path.abspath(dst))
+    if dst_dir:
+        os.makedirs(dst_dir, exist_ok=True)
     tmp_dst = dst + ".tmp"
     shutil.copy2(src, tmp_dst)
     os.replace(tmp_dst, dst)
