@@ -2,7 +2,10 @@ import os
 import subprocess
 import time
 
-os.chdir("Kangaroo-256-bit")
+base_dir = os.path.dirname(os.path.abspath(__file__))
+kangaroo_dir = os.path.join(base_dir, "Kangaroo-256-bit")
+if os.path.isdir(kangaroo_dir):
+    os.chdir(kangaroo_dir)
 
 start_hex = "80000000000000000000000000000000000"
 end_hex = "fffffffffffffffffffffffffffffffffff"
@@ -31,6 +34,7 @@ binary_name = "./kangaroo-256" if os.path.exists("./kangaroo-256") else "./kanga
 
 cmd = [
     binary_name,
+    "-gpu",
     "-t",
     str(threads),
     "-d",
