@@ -1,4 +1,4 @@
-name: Puzzle 140 Kangaroo CPU (6h)
+name: Puzzle 140 Kangaroo GPU (6h)
 
 on:
   workflow_dispatch:
@@ -12,8 +12,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check CPU/RAM info and compile Kangaroo-256-bit (CPU)
+      - name: Check GPU/CPU/RAM info and compile Kangaroo-256-bit (GPU)
         run: |
+          nvidia-smi || true
           nproc
           free -h
           sudo apt-get update
@@ -28,14 +29,14 @@ jobs:
               with open(p, "w", encoding="utf-8") as f:
                   f.write("#include <cstdint>\n" + s)
           '
-          make -j$(nproc) -C Kangaroo-256-bit cpu=1
+          make -j$(nproc) -C Kangaroo-256-bit gpu=1
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Run Kangaroo-256-bit CPU script
+      - name: Run Kangaroo-256-bit GPU script
         run: python3 run_kangaroo_cpu.py
 
       - name: Upload found key and work artifacts if present
