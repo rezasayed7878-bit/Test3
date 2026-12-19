@@ -19,16 +19,23 @@ jobs:
           free -h
           sudo apt-get update
           sudo apt-get install -y libgmp-dev libssl-dev git build-essential
-          rm -rf Kangaroo-256-bit
-          git clone https://github.com/mikorist/Kangaroo-256-bit.git
-          python3 -c '
-          p = "Kangaroo-256-bit/Timer.cpp"
-          with open(p, "r", encoding="utf-8") as f:
-              s = f.read()
-          if "#include <cstdint>" not in s:
-              with open(p, "w", encoding="utf-8") as f:
-                  f.write("#include <cstdint>\n" + s)
-          '
+          if [ ! -d "Kangaroo-256-bit" ]; then
+            git clone https://github.com/mikorist/Kangaroo-256-bit.git
+          fi
+          python3 - << 'EOF'
+          from pathlib import Path
+          t = Path("Kangaroo-256-bit/Timer.cpp")
+          if t.exists():
+              s = t.read_text(encoding="utf-8")
+              if "#include <cstdint>" not in s:
+                  t.write_text("#include <cstdint>\n" + s, encoding="utf-8")
+          g = Path("Kangaroo-256-bit/GPU/GPUEngine.cu")
+          if g.exists():
+              gs = g.read_text(encoding="utf-8")
+              gs = gs.replace("sComputeMode[deviceProp.computeMode]", "sComputeMode[0]")
+              g.write_text(gs, encoding="utf-8")
+          EOF
+          make -j$(nproc) -C Kangaroo-256-bit clean gpu=1 ccap=75 || true
           make -j$(nproc) -C Kangaroo-256-bit gpu=1 ccap=75
 
       - name: Set up Python
