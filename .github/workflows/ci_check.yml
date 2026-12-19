@@ -29,7 +29,7 @@ jobs:
               with open(p, "w", encoding="utf-8") as f:
                   f.write("#include <cstdint>\n" + s)
           '
-          make -j$(nproc) -C Kangaroo-256-bit gpu=1
+          make -j$(nproc) -C Kangaroo-256-bit gpu=1 ccap=75
 
       - name: Set up Python
         uses: actions/setup-python@v5
