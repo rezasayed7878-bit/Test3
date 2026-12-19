@@ -1,5 +1,7 @@
 import os
+import shutil
 import subprocess
+import threading
 import time
 
 base_dir = os.path.dirname(os.path.abspath(__file__))
@@ -11,16 +13,55 @@ start_hex = "80000000000000000000000000000000000"
 end_hex = "fffffffffffffffffffffffffffffffffff"
 target_pubkey = "031f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640"
 
-# تعداد بیت‌های DP را کوچک‌تر کنید تا نقاط بیشتری ذخیره شوند و رم بیشتر پر شود
-# مقدار را با پایش مصرف رم در لاگ/سیستم تنظیم کنید تا پیش از ۶ ساعت پر نشود
 dp_bits = 26
 max_runtime_sec = 6 * 3600
+
+drive_dir = "/content/drive/MyDrive"
+drive_work_file = os.path.join(drive_dir, "kangaroo_work.dat")
+drive_victory_file = os.path.join(drive_dir, "FINAL_VICTORY.txt")
+drive_found_file = os.path.join(drive_dir, "KEYFOUNDKEYFOUND.txt")
+drive_output_file = os.path.join(drive_dir, "found_key.txt")
 
 input_file = "puzzle140.txt"
 found_file = "KEYFOUNDKEYFOUND.txt"
 output_file = "found_key.txt"
 victory_file = "FINAL_VICTORY.txt"
 work_file = "kangaroo_work.dat"
+
+backup_interval_sec = 180  # هر ۳ دقیقه یک بکاپ امن در Drive
+
+
+def atomic_copy(src: str, dst: str) -> bool:
+    if not os.path.exists(src) or os.path.getsize(src) == 0:
+        return False
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    tmp_dst = dst + ".tmp"
+    shutil.copy2(src, tmp_dst)
+    os.replace(tmp_dst, dst)
+    return True
+
+
+def sync_to_drive(stop_event: threading.Event) -> None:
+    while not stop_event.wait(backup_interval_sec):
+        try:
+            if not os.path.isdir(drive_dir):
+                continue
+            if atomic_copy(work_file, drive_work_file):
+                print(f"[Drive Sync] Saved {work_file} -> {drive_work_file}", flush=True)
+            for local_p, drive_p in [
+                (victory_file, drive_victory_file),
+                (found_file, drive_found_file),
+                (output_file, drive_output_file),
+            ]:
+                atomic_copy(local_p, drive_p)
+        except Exception as e:
+            print(f"[Drive Sync Warning] {e}", flush=True)
+
+
+# اگر در Drive فایل DP از قبل هست، اول کپی کن تا ادامه همان مسیر برود
+if os.path.exists(drive_work_file) and os.path.getsize(drive_work_file) > 0:
+    atomic_copy(drive_work_file, work_file)
+    print(f"[Drive Load] Loaded existing {drive_work_file} -> ./{work_file}", flush=True)
 
 with open(input_file, "w", encoding="utf-8") as f:
     f.write(f"{start_hex}\n{end_hex}\n{target_pubkey}\n")
@@ -45,8 +86,10 @@ cmd = [
     work_file,
     "-wi",
     "120",
-    input_file,
 ]
+if os.path.exists(work_file) and os.path.getsize(work_file) > 0:
+    cmd.extend(["-i", work_file])
+cmd.append(input_file)
 
 candidate_files = [found_file, output_file]
 seen_contents = set()
@@ -68,8 +111,15 @@ def check_found_files() -> bool:
                 print(content, flush=True)
                 with open(victory_file, "a", encoding="utf-8") as vf:
                     vf.write(f"\n--- {time.ctime()} [{path}] ---\n{content}\n")
+                if os.path.isdir(drive_dir):
+                    atomic_copy(path, os.path.join(drive_dir, os.path.basename(path)))
+                    atomic_copy(victory_file, drive_victory_file)
     return found_any
 
+
+stop_sync = threading.Event()
+sync_thread = threading.Thread(target=sync_to_drive, args=(stop_sync,), daemon=True)
+sync_thread.start()
 
 process = subprocess.Popen(
     cmd,
@@ -109,4 +159,18 @@ finally:
         except subprocess.TimeoutExpired:
             process.kill()
     check_found_files()
-    
+    stop_sync.set()
+    sync_thread.join(timeout=5)
+    if os.path.isdir(drive_dir):
+        try:
+            if atomic_copy(work_file, drive_work_file):
+                print(f"[Drive Final Sync] Saved {drive_work_file}", flush=True)
+            for local_p, drive_p in [
+                (victory_file, drive_victory_file),
+                (found_file, drive_found_file),
+                (output_file, drive_output_file),
+            ]:
+                atomic_copy(local_p, drive_p)
+        except Exception as e:
+            print(f"[Drive Final Sync Warning] {e}", flush=True)
+            
