@@ -12,38 +12,38 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check GPU/CPU/RAM info and compile Kangaroo-256-bit (GPU)
+      - name: Check GPU/CPU/RAM info and compile Kangaroo-256 (GPU)
         run: |
           nvidia-smi || true
           nproc
           free -h
           sudo apt-get update
           sudo apt-get install -y libgmp-dev libssl-dev git build-essential
-          if [ ! -d "Kangaroo-256-bit" ]; then
-            git clone https://github.com/mikorist/Kangaroo-256-bit.git
+          if [ ! -d "Kangaroo-256" ]; then
+            git clone https://github.com/ZenulAbidin/Kangaroo-256.git
           fi
           python3 - << 'EOF'
           from pathlib import Path
-          t = Path("Kangaroo-256-bit/Timer.cpp")
+          t = Path("Kangaroo-256/Timer.cpp")
           if t.exists():
               s = t.read_text(encoding="utf-8")
               if "#include <cstdint>" not in s:
                   t.write_text("#include <cstdint>\n" + s, encoding="utf-8")
-          g = Path("Kangaroo-256-bit/GPU/GPUEngine.cu")
+          g = Path("Kangaroo-256/GPU/GPUEngine.cu")
           if g.exists():
               gs = g.read_text(encoding="utf-8")
               gs = gs.replace("sComputeMode[deviceProp.computeMode]", "sComputeMode[0]")
               g.write_text(gs, encoding="utf-8")
           EOF
-          make -j$(nproc) -C Kangaroo-256-bit clean gpu=1 ccap=75 || true
-          make -j$(nproc) -C Kangaroo-256-bit gpu=1 ccap=75
+          make -j$(nproc) -C Kangaroo-256 clean gpu=1 ccap=75 || true
+          make -j$(nproc) -C Kangaroo-256 gpu=1 ccap=75
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Run Kangaroo-256-bit GPU script
+      - name: Run Kangaroo-256 GPU script
         run: python3 run_kangaroo_cpu.py
 
       - name: Upload found key and work artifacts if present
@@ -52,9 +52,9 @@ jobs:
         with:
           name: puzzle140-kangaroo-6h-results
           path: |
-            Kangaroo-256-bit/KEYFOUNDKEYFOUND.txt
-            Kangaroo-256-bit/found_key.txt
-            Kangaroo-256-bit/FINAL_VICTORY.txt
-            Kangaroo-256-bit/kangaroo_work.dat
+            Kangaroo-256/KEYFOUNDKEYFOUND.txt
+            Kangaroo-256/found_key.txt
+            Kangaroo-256/FINAL_VICTORY.txt
+            Kangaroo-256/kangaroo_work.dat
           if-no-files-found: ignore
           
