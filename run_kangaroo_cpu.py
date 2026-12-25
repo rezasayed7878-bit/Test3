@@ -15,7 +15,7 @@ start_hex = "80000000000000000000000000000000000"
 end_hex = "fffffffffffffffffffffffffffffffffff"
 target_pubkey = "031f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640"
 
-dp_bits = 2
+dp_bits = 26
 max_runtime_sec = 6 * 3600
 
 drive_dir = "/content/drive/MyDrive"
