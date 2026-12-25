@@ -11,9 +11,9 @@ kangaroo_dir = os.path.join(base_dir, "Kangaroo-256")
 if os.path.isdir(kangaroo_dir):
     os.chdir(kangaroo_dir)
 
-start_hex = "2000000"
-end_hex = "3ffffff"
-target_pubkey = "024e4f50a2a3eccdb368988ae37cd4b611697b26b29696e42e06d71368b4f3840f"
+start_hex = "80000000000000000000000000000000000"
+end_hex = "fffffffffffffffffffffffffffffffffff"
+target_pubkey = "031f6a332d3c5c4f2de2378c012f429cd109ba07d69690c6c701b6bb87860d6640"
 
 dp_bits = 2
 max_runtime_sec = 6 * 3600
