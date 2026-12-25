@@ -56,5 +56,9 @@ jobs:
             Kangaroo-256/found_key.txt
             Kangaroo-256/FINAL_VICTORY.txt
             Kangaroo-256/kangaroo_work.dat
+            KEYFOUNDKEYFOUND.txt
+            found_key.txt
+            FINAL_VICTORY.txt
+            kangaroo_work.dat
           if-no-files-found: ignore
           
