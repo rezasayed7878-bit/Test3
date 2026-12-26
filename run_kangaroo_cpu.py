@@ -5,13 +5,13 @@ import threading
 import time
 
 base_dir = os.path.dirname(os.path.abspath(__file__))
-kangaroo_dir = os.path.join(base_dir, "Kangaroo-256-bit")
+kangaroo_dir = os.path.join(base_dir, "Kangaroo-256")
 if os.path.isdir(kangaroo_dir):
     os.chdir(kangaroo_dir)
 
-start_hex = "20000"
-end_hex = "3ffff"
-target_pubkey = "020ce4a3291b19d2e1a7bf73ee87d30a6bdbc72b20771e7dfff40d0db755cd4af1"
+start_hex = "8000"
+end_hex = "ffff"
+target_pubkey = "029d8c5d35231d75eb87fd2c5f05f65281ed9573dc41853288c62ee94eb2590b7a"
 
 dp_bits = 2
 max_runtime_sec = 6 * 3600
