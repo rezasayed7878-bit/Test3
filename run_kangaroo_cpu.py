@@ -115,11 +115,34 @@ def is_workfile_healthy(path: str) -> bool:
         return True
 
 
+def print_workfile_info(path: str) -> None:
+    if not os.path.exists(binary_name) or not os.path.exists(path):
+        return
+    try:
+        res = subprocess.run(
+            [binary_name, "-winfo", path],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        out = (res.stdout or res.stderr or "").strip()
+        if res.returncode == 0 and out:
+            print("[Workfile Info]", flush=True)
+            for line in out.splitlines():
+                if any(k in line for k in ("DP bits", "Count", "DP Count", "Kangaroos", "Start", "Stop")):
+                    print(f"  {line.strip()}", flush=True)
+        else:
+            print(f"[Workfile Info Warning] rc={res.returncode} {out[:200]}", flush=True)
+    except Exception as e:
+        print(f"[Workfile Info Warning] {e}", flush=True)
+
+
 # بارگذاری بکاپ قبلی از Drive (شامل DP و کانگوروهای ذخیره‌شده با -ws)
 if os.path.exists(drive_work_file) and os.path.getsize(drive_work_file) > 0:
     if atomic_copy(drive_work_file, work_file):
         if is_workfile_healthy(work_file):
             print(f"[Drive Load] Loaded and verified {drive_work_file} -> ./{work_file}", flush=True)
+            print_workfile_info(work_file)
         else:
             corrupt_bak = f"{work_file}.corrupt.{int(time.time())}"
             os.replace(work_file, corrupt_bak)
